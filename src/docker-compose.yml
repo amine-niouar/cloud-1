@@ -1,0 +1,90 @@
+version: "3.8"
+
+volumes:
+  wpfolder:
+    driver: local
+    driver_opts:
+      o: bind
+      type: none
+      device: /tmp/data/site
+  wpdata:
+    driver: local
+    driver_opts:
+      o: bind
+      type: none
+      device: /tmp/data/db
+
+networks:
+  mynetwork:
+    driver: bridge
+
+services:
+  mariadb:
+    container_name: mariadb
+    env_file:
+      - ./.env
+    image: aniouar/mariadb:my
+    restart: always
+    networks:
+      - mynetwork
+    volumes:
+      - wpdata:/var/lib/mysql
+
+  wordpress:
+    container_name: wordpress
+    image: aniouar/wordpress:my
+    env_file:
+      - ./.env
+    depends_on:
+      - mariadb
+      - redis
+    restart: always
+    networks:
+      - mynetwork
+    volumes:
+      - wpfolder:/var/www/html/
+
+  nginx:
+    container_name: nginx
+    image: aniouar/nginx:my
+    ports:
+        - 443:443
+    depends_on:
+      - wordpress
+    restart: always
+    networks:
+      - mynetwork
+    volumes:
+      - wpfolder:/var/www/html/
+  
+  redis:
+    container_name: redis
+    image: aniouar/redis:my
+    restart: always
+    networks:
+      - mynetwork
+
+  adminer:
+    container_name: adminer
+    image: aniouar/adminer:my
+    restart: always
+    networks:
+      - mynetwork
+
+  showcase:
+    container_name: showcase
+    image: aniouar/showcase:my
+    restart: always
+    networks:
+      - mynetwork
+
+  portainer:
+    container_name: portainer
+    image: aniouar/portainer:my
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    restart: always
+    networks:
+      - mynetwork
+    
+

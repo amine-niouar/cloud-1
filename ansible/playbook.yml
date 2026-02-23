@@ -1,0 +1,54 @@
+---
+- name: Deploy Cloud-1 Inception Stack
+  hosts: cloud1
+  become: yes # Run as root
+
+  tasks:
+    - name: Update apt cache
+      apt:
+        update_cache: yes
+
+    - name: Install Docker and Docker Compose
+      apt:
+        name:
+          - docker.io
+          - docker-compose
+        state: present
+
+    - name: Ensure Docker service is running
+      systemd:
+        name: docker
+        state: started
+        enabled: yes
+
+    - name: Create project directory on server
+      file:
+        path: /home/ubuntu/inception
+        state: directory
+        owner: ubuntu
+
+    - name: Copy docker-compose.yml to server
+      copy:
+        src: /home/aniouar/Desktop/cloud-1/src/docker-compose.yml
+        dest: /home/ubuntu/inception/docker-compose.yml
+    
+    - name: Copy env to server
+      copy:
+        src: ../src/.env
+        dest: /home/ubuntu/inception/.env
+
+    # You can add another task here to copy your .env file if you have one!
+
+    - name: Create data directories for site and db
+      file:
+        path: "{{ item }}"
+        state: directory
+        mode: '0755'
+      loop:
+        - /tmp/data/site
+        - /tmp/data/db
+
+    - name: Start the Docker containers
+      command: docker-compose up -d
+      args:
+        chdir: /home/ubuntu/inception
