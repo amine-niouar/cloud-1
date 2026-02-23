@@ -31,6 +31,45 @@ As stated in the project requirements, deployment is done on real cloud infrastr
 
 ## Getting Started
 
-1.  Provision the infrastructure using Terraform from the `./terraform` directory.
-2.  Configure your variables and `.env` files (make sure these are ignored by git).
-3.  Run the Ansible playbook from the `./ansible` directory to automate the configuration and deployment.
+### 1. Provision Infrastructure (Terraform)
+First, you need to spin up the required cloud infrastructure using Terraform.
+
+```bash
+cd terraform
+# Initialize terraform plugins and providers
+terraform init
+
+# Plan and apply the configuration
+terraform apply
+```
+
+Note the public IP address outputted by Terraform at the end of this process.
+
+### 2. Configure Environment Variables
+You'll need a `.env` file to hold sensitive information like database credentials. 
+Create or configure the `src/.env` file with appropriate values (example keys depending on what you mapped in `docker-compose.yml`):
+```env
+# src/.env
+MYSQL_ROOT_PASSWORD=your_root_pass
+MYSQL_DATABASE=wordpress
+MYSQL_USER=wp_user
+MYSQL_PASSWORD=wp_pass
+```
+
+### 3. Deploy Stack (Ansible)
+Terraform will give you the IP address of the provisioned server. Ensure this IP is updated in your `ansible/inventory.ini` file. Your `inventory.ini` might look something like this:
+
+```ini
+[cloud1]
+<YOUR_SERVER_IP> ansible_user=ubuntu ansible_ssh_private_key_file=~/.ssh/id_rsa
+```
+
+Now, deploy Docker, the configuration files, and launch your stack remotely:
+
+```bash
+cd ansible
+# Run the deployment playbook
+ansible-playbook -i inventory.ini playbook.yml
+```
+
+Once Ansible finishes, your server should be automatically configured with the WordPress site and database stack running via Docker Compose.
