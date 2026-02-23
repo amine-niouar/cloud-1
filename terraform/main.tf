@@ -16,7 +16,7 @@ data "aws_ami" "ubuntu" {
 # 2. Inject your public SSH key for Ansible access
 resource "aws_key_pair" "deployer" {
   key_name   = "cloud1-key"
-  public_key = file("~/Documents/cloud-1.pem.pub")
+  public_key = file("")
 }
 
 # 3. Define the Firewall (Security Group)
@@ -29,7 +29,8 @@ resource "aws_security_group" "cloud1_sg" {
     from_port   = 22
     to_port     = 22
     protocol    = "tcp"
-    cidr_blocks = ["196.117.188.178/32"]
+    # define your public ip 
+    cidr_blocks = [""]
   }
 
   ingress {
